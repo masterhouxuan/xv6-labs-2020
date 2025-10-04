@@ -63,6 +63,7 @@ void            ramdiskrw(struct buf*);
 void*           kalloc(void);
 void            kfree(void *);
 void            kinit(void);
+void            hou_freebytes(uint64* dest); // 计算并返回系统中剩余的空闲内存字节数
 
 // log.c
 void            initlog(int, struct superblock*);
@@ -104,6 +105,7 @@ void            yield(void);
 int             either_copyout(int user_dst, uint64 dst, void *src, uint64 len);
 int             either_copyin(void *dst, int user_src, uint64 src, uint64 len);
 void            procdump(void);
+void            hou_procnum(uint64* dst); // 计算并返回当前系统中活动进程的数量
 
 // swtch.S
 void            swtch(struct context*, struct context*);

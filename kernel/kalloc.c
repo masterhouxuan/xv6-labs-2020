@@ -80,3 +80,16 @@ kalloc(void)
     memset((char*)r, 5, PGSIZE); // fill with junk
   return (void*)r;
 }
+
+// 计算并返回系统中剩余的空闲内存字节数
+void hou_freebytes(uint64 *dst) {
+  *dst = 0;
+  struct run* p = kmem.freelist; // 获取空闲内存链表的头指针
+
+  acquire(&kmem.lock); // 获取内存分配器的锁，防止并发修改
+  while (p) {
+    *dst += PGSIZE; // 每找到一个空闲页，就增加PGSIZE字节
+    p = p->next;    // 移动到下一个空闲页
+  }
+  release(&kmem.lock); // 释放锁
+}

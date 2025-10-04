@@ -10,9 +10,9 @@ sub entry {
     my $name = shift;
     print ".global $name\n";
     print "${name}:\n";
-    print " li a7, SYS_${name}\n";
-    print " ecall\n";
-    print " ret\n";
+    print " li a7, SYS_${name}\n";# 将系统调用号加载到 a7 寄存器
+    print " ecall\n";  # 执行系统调用（进入内核态）
+    print " ret\n";  # 返回用户态
 }
 	
 entry("fork");
@@ -36,3 +36,5 @@ entry("getpid");
 entry("sbrk");
 entry("sleep");
 entry("uptime");
+entry("trace");
+entry("sysinfo"); 

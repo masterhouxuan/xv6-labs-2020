@@ -1,3 +1,4 @@
+// “进程/内存/时间相关”的系统调用内核端实现
 #include "types.h"
 #include "riscv.h"
 #include "defs.h"
@@ -6,12 +7,13 @@
 #include "memlayout.h"
 #include "spinlock.h"
 #include "proc.h"
+#include "sysinfo.h"
 
 uint64
 sys_exit(void)
 {
   int n;
-  if(argint(0, &n) < 0)
+  if(argint(0, &n) < 0) 
     return -1;
   exit(n);
   return 0;  // not reached
@@ -94,4 +96,33 @@ sys_uptime(void)
   xticks = ticks;
   release(&tickslock);
   return xticks;
+}
+
+// 当前进程的系统调用跟踪掩码
+uint64
+sys_trace(void) {
+  int mask;
+  if (argint(0, &mask) < 0) {          // 获取用户传入的掩码参数
+    return -1;
+  }
+  struct proc *p = myproc();
+  p->kama_syscall_trace = mask; // 设置调用进程的kama_syscall_trace掩码mask
+  return 0;
+}
+
+uint64
+sys_sysinfo(void) {
+  struct sysinfo info; // 内核态的 sysinfo 结构体
+  hou_freebytes(&info.freemem); // 获取空闲内存大小
+  hou_procnum(&info.nproc); // 获取当前进程数量
+
+  // 获取用户虚拟地址
+  uint64 dstaddr;
+  argaddr(0, &dstaddr); 
+
+  // 将内核态的 sysinfo 结构体复制到用户态
+  if(copyout(myproc()->pagetable, dstaddr, (char *)&info, sizeof(info)) < 0) {
+    return -1; // 复制失败，返回错误码
+  }
+  return 0;
 }

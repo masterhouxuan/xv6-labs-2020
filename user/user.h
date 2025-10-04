@@ -23,6 +23,10 @@ int getpid(void);
 char* sbrk(int);
 int sleep(int);
 int uptime(void);
+int trace(int); // 用户态程序调用 trace 系统调用
+struct sysinfo; // 用于存储系统信息的结构体
+int sysinfo(struct sysinfo*); // 用户态程序可以找到sysinfo系统调用
+
 
 // ulib.c
 int stat(const char*, struct stat*);
@@ -40,3 +44,4 @@ void free(void*);
 int atoi(const char*);
 int memcmp(const void *, const void *, uint);
 void *memcpy(void *, const void *, uint);
+
